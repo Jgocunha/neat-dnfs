@@ -1,4 +1,10 @@
 @echo off
+:: Wrapped as a subroutine so the script's exit code is always the setup's: an exit /b
+:: from inside the nested blocks below otherwise reaches a caller such as "cmd /c" as 0.
+call :main %*
+exit /b %ERRORLEVEL%
+
+:main
 setlocal EnableDelayedExpansion
 
 set SCRIPT_DIR=%~dp0
@@ -65,10 +71,12 @@ call :invalidate_if_stale "%DNFC_INSTALL%\release" "%DNFC_STAMP%"
 if not exist "%DNFC_INSTALL%\release" (
     call :ensure_src "%DNFC_SRC%" "%DNFC_URL%" "%DNFC_REF%"
     if errorlevel 1 exit /b 1
+    call :load_vs
+    if errorlevel 1 exit /b 1
 
     echo Building dynamic-neural-field-composer Release...
     if exist "%DNFC_SRC%\build-release" rmdir /s /q "%DNFC_SRC%\build-release"
-    cmake -S "%DNFC_SRC%\dynamic-neural-field-composer" -B "%DNFC_SRC%\build-release" ^
+    cmake -G "Ninja Multi-Config" -S "%DNFC_SRC%\dynamic-neural-field-composer" -B "%DNFC_SRC%\build-release" ^
         -DCMAKE_TOOLCHAIN_FILE="%VCPKG_ROOT%\scripts\buildsystems\vcpkg.cmake" ^
         -DCMAKE_INSTALL_PREFIX="%DNFC_INSTALL%\release" ^
         -DVCPKG_MANIFEST_DIR="%PROJECT_ROOT%" ^
@@ -92,10 +100,12 @@ if "%NEAT_DNFS_RELEASE_ONLY%"=="1" (
     if not exist "%DNFC_INSTALL%\debug" (
         call :ensure_src "%DNFC_SRC%" "%DNFC_URL%" "%DNFC_REF%"
         if errorlevel 1 exit /b 1
+        call :load_vs
+        if errorlevel 1 exit /b 1
 
         echo Building dynamic-neural-field-composer Debug...
         if exist "%DNFC_SRC%\build-debug" rmdir /s /q "%DNFC_SRC%\build-debug"
-        cmake -S "%DNFC_SRC%\dynamic-neural-field-composer" -B "%DNFC_SRC%\build-debug" ^
+        cmake -G "Ninja Multi-Config" -S "%DNFC_SRC%\dynamic-neural-field-composer" -B "%DNFC_SRC%\build-debug" ^
             -DCMAKE_TOOLCHAIN_FILE="%VCPKG_ROOT%\scripts\buildsystems\vcpkg.cmake" ^
             -DCMAKE_INSTALL_PREFIX="%DNFC_INSTALL%\debug" ^
             -DVCPKG_MANIFEST_DIR="%PROJECT_ROOT%" ^
@@ -116,6 +126,19 @@ if "%NEAT_DNFS_RELEASE_ONLY%"=="1" (
 echo.
 echo Setup complete. Run scripts\build.bat to build the project.
 exit /b 0
+
+:: Loads the Visual Studio environment once, only when dynamic-neural-field-composer
+:: actually has to be built. vs-env.bat picks the install (VS_INSTALL_PATH, VS_VERSION,
+:: a developer prompt, or the newest) and points vcpkg at it, so the library and its
+:: vcpkg ports are compiled by one toolset. The build trees are always configured from
+:: scratch here, so there is no existing tree to keep a previous install for. The
+:: generator is Ninja Multi-Config, which keeps the --config Release/Debug flags below.
+:load_vs
+if defined SETUP_VS_LOADED goto :eof
+call "%SCRIPT_DIR%vs-env.bat"
+if errorlevel 1 exit /b 1
+set "SETUP_VS_LOADED=1"
+goto :eof
 
 :: Clones SRC from URL if missing, then checks out REF -- independent of whether
 :: the clone just happened, so a source directory left over from a previous run
