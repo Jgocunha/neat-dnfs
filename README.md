@@ -191,7 +191,9 @@ Both scripts build with Ninja and the newest Visual Studio that has the C++ x64 
 have vcpkg build the dependencies with that same install. To use another one, set
 `VS_VERSION` (`17` for Visual Studio 2022, `18` for Visual Studio 2026) or `VS_INSTALL_PATH`
 (an installation folder) before running them, or run them from an x64 developer prompt. A
-build tree keeps the install it was configured with; delete it to switch.
+build tree keeps the install it was configured with; delete it to switch. `setup.bat` builds
+dynamic-neural-field-composer with the install the build trees use and rebuilds it when the
+selected toolset changes; `build.bat` stops and asks for `setup.bat` if they differ.
 
 ---
 

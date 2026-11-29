@@ -54,11 +54,22 @@ if errorlevel 1 (
     exit /b 1
 )
 
+:: ── Visual Studio ─────────────────────────────────────────────────────────────
+:: vs-env.bat picks the install (VS_INSTALL_PATH, VS_VERSION, a developer prompt, the
+:: install this project's build trees were configured with, or the newest), loads its x64
+:: tools and points vcpkg at it. It is given the project's trees so the library is built
+:: with the same install build.bat will use for them. VCToolsInstallDir identifies the
+:: toolset; each install records it, and an install built by another toolset is rebuilt.
+call "%SCRIPT_DIR%vs-env.bat" "%PROJECT_ROOT%\build\x64-release" "%PROJECT_ROOT%\build\x64-debug"
+if errorlevel 1 exit /b 1
+set "TOOLCHAIN=!VCToolsInstallDir!"
+
 :: ── dynamic-neural-field-composer ─────────────────────────────────────────────
 :: Pinned by scripts\dnfc-ref.txt; DNFC_REF overrides it. It is built against this
 :: project's vcpkg.json (VCPKG_MANIFEST_DIR), so the library and this project link the
 :: same dependency versions. Each install is stamped with the revision and a hash of the
-:: manifest, so changing either one rebuilds it.
+:: manifest, and records the toolset in .toolchain, so changing any of them rebuilds it.
+:: The generator is Ninja Multi-Config, which keeps the --config Release/Debug flags.
 set DNFC_SRC=%DEPS_DIR%\dynamic-neural-field-composer
 set DNFC_INSTALL=%DEPS_DIR%\dnfc-install
 set DNFC_URL=https://github.com/Jgocunha/dynamic-neural-field-composer.git
@@ -70,8 +81,6 @@ set "DNFC_STAMP=%DNFC_REF% %MANIFEST_HASH%"
 call :invalidate_if_stale "%DNFC_INSTALL%\release" "%DNFC_STAMP%"
 if not exist "%DNFC_INSTALL%\release" (
     call :ensure_src "%DNFC_SRC%" "%DNFC_URL%" "%DNFC_REF%"
-    if errorlevel 1 exit /b 1
-    call :load_vs
     if errorlevel 1 exit /b 1
 
     echo Building dynamic-neural-field-composer Release...
@@ -89,6 +98,7 @@ if not exist "%DNFC_INSTALL%\release" (
     cmake --install "%DNFC_SRC%\build-release" --config Release
     if errorlevel 1 ( echo ERROR: dnfc Release install failed. & exit /b 1 )
     >"%DNFC_INSTALL%\release\.revision" echo %DNFC_STAMP%
+    >"%DNFC_INSTALL%\release\.toolchain" echo(!TOOLCHAIN!
 ) else (
     echo dynamic-neural-field-composer Release already installed, skipping.
 )
@@ -99,8 +109,6 @@ if "%NEAT_DNFS_RELEASE_ONLY%"=="1" (
     call :invalidate_if_stale "%DNFC_INSTALL%\debug" "%DNFC_STAMP%"
     if not exist "%DNFC_INSTALL%\debug" (
         call :ensure_src "%DNFC_SRC%" "%DNFC_URL%" "%DNFC_REF%"
-        if errorlevel 1 exit /b 1
-        call :load_vs
         if errorlevel 1 exit /b 1
 
         echo Building dynamic-neural-field-composer Debug...
@@ -118,6 +126,7 @@ if "%NEAT_DNFS_RELEASE_ONLY%"=="1" (
         cmake --install "%DNFC_SRC%\build-debug" --config Debug
         if errorlevel 1 ( echo ERROR: dnfc Debug install failed. & exit /b 1 )
         >"%DNFC_INSTALL%\debug\.revision" echo %DNFC_STAMP%
+        >"%DNFC_INSTALL%\debug\.toolchain" echo(!TOOLCHAIN!
     ) else (
         echo dynamic-neural-field-composer Debug already installed, skipping.
     )
@@ -126,19 +135,6 @@ if "%NEAT_DNFS_RELEASE_ONLY%"=="1" (
 echo.
 echo Setup complete. Run scripts\build.bat to build the project.
 exit /b 0
-
-:: Loads the Visual Studio environment once, only when dynamic-neural-field-composer
-:: actually has to be built. vs-env.bat picks the install (VS_INSTALL_PATH, VS_VERSION,
-:: a developer prompt, or the newest) and points vcpkg at it, so the library and its
-:: vcpkg ports are compiled by one toolset. The build trees are always configured from
-:: scratch here, so there is no existing tree to keep a previous install for. The
-:: generator is Ninja Multi-Config, which keeps the --config Release/Debug flags below.
-:load_vs
-if defined SETUP_VS_LOADED goto :eof
-call "%SCRIPT_DIR%vs-env.bat"
-if errorlevel 1 exit /b 1
-set "SETUP_VS_LOADED=1"
-goto :eof
 
 :: Clones SRC from URL if missing, then checks out REF -- independent of whether
 :: the clone just happened, so a source directory left over from a previous run
@@ -162,20 +158,27 @@ if defined REF (
 endlocal
 goto :eof
 
-:: Removes DIR if it was built from anything other than STAMP, so the caller's
-:: own "already installed" check rebuilds instead of silently reusing a stale
-:: build.
+:: Removes DIR if it was built from anything other than STAMP, or by another toolset than
+:: TOOLCHAIN, so the caller's own "already installed" check rebuilds instead of silently
+:: reusing a stale build. TOOLCHAIN is only read through !TOOLCHAIN!: it is usually under
+:: "Program Files (x86)", whose ")" would end a block early.
 :invalidate_if_stale
 setlocal
 set "DIR=%~1"
 set "REF=%~2"
-if defined REF if exist "%DIR%" (
-    set "REVISION="
-    if exist "%DIR%\.revision" set /p REVISION=<"%DIR%\.revision"
-    if not "!REVISION!"=="%REF%" (
-        echo %DIR% was built from a different revision, rebuilding.
-        rmdir /s /q "%DIR%"
-    )
+if not defined REF goto :invalidate_done
+if not exist "%DIR%" goto :invalidate_done
+set "REVISION="
+set "BUILT_WITH="
+if exist "%DIR%\.revision" set /p REVISION=<"%DIR%\.revision"
+if exist "%DIR%\.toolchain" set /p BUILT_WITH=<"%DIR%\.toolchain"
+if not "!REVISION!"=="%REF%" (
+    echo %DIR% was built from a different revision, rebuilding.
+    rmdir /s /q "%DIR%"
+) else if /i not "!BUILT_WITH!"=="!TOOLCHAIN!" (
+    echo %DIR% was built with another Visual Studio toolset, rebuilding.
+    rmdir /s /q "%DIR%"
 )
+:invalidate_done
 endlocal
 goto :eof

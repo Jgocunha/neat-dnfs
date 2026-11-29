@@ -174,14 +174,19 @@ jobs:
       - name: Resolve dependency revisions
         id: deps
         shell: bash
-        run: echo "dnfc=$(cat neat-dnfs/scripts/dnfc-ref.txt)" >> "$GITHUB_OUTPUT"
+        # ImageVersion changes when the runner image, and with it the MSVC toolset, is updated.
+        # setup.bat rebuilds an install made by another toolset, and a restored cache is not
+        # saved again, so the key has to change with the image.
+        run: |
+          echo "dnfc=$(cat neat-dnfs/scripts/dnfc-ref.txt)" >> "$GITHUB_OUTPUT"
+          echo "image=${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
 
       - name: Cache prebuilt dependencies
         uses: actions/cache@v4
         with:
           path: |
             neat-dnfs/deps/dnfc-install
-          key: deps-${{ runner.os }}-relonly-${{ steps.deps.outputs.dnfc }}-${{ hashFiles('neat-dnfs/vcpkg.json', 'neat-dnfs/vcpkg-configuration.json', 'neat-dnfs/ports/**') }}-${{ hashFiles('neat-dnfs/scripts/setup.bat') }}
+          key: deps-${{ runner.os }}-relonly-${{ steps.deps.outputs.image }}-${{ steps.deps.outputs.dnfc }}-${{ hashFiles('neat-dnfs/vcpkg.json', 'neat-dnfs/vcpkg-configuration.json', 'neat-dnfs/ports/**') }}-${{ hashFiles('neat-dnfs/scripts/setup.bat') }}
 
       # ── Dependencies ───────────────────────────────────────────────────────
       - name: Setup dependencies
