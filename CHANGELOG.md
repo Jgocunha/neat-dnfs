@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+---
+
+## [0.4.0] - 2026-11-30
+
 ### Added
 - Release archives ship `bin/README.md`, a copy of `apps/README.md`, next to the executables:
   how to run them from a terminal, every flag with worked examples, and where results are
@@ -255,6 +259,8 @@ install; they are numbered 0.0.x to keep this file monotonic.
 - [`imgui-platform-kit`](https://github.com/Jgocunha/imgui-platform-kit)
 - `imgui`, `implot`, `imgui-node-editor`, `nlohmann-json` (via VCPKG)
 
-[Unreleased]: https://github.com/Jgocunha/neat-dnfs/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Jgocunha/neat-dnfs/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Jgocunha/neat-dnfs/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/Jgocunha/neat-dnfs/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Jgocunha/neat-dnfs/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Jgocunha/neat-dnfs/releases/tag/v0.1.0
