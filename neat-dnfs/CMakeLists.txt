@@ -362,6 +362,13 @@ install(FILES
     COMPONENT runtime
 )
 
+# How to run the executables, next to them, where someone who unpacked an
+# archive looks first.
+install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/apps/README.md"
+    DESTINATION ${NEAT_DNFS_RUNTIME_DESTINATION}
+    COMPONENT runtime
+)
+
 # vcpkg's Windows triplet is dynamic, so imgui/fftw3/glfw arrive as DLLs that
 # have to sit next to the executables -- the same set CI works around by putting
 # vcpkg's bin directory on PATH. All three executables link the identical set,

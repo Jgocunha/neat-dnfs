@@ -207,6 +207,8 @@ jobs:
 
           BIN="$STAGE/$(ls "$STAGE")/bin"
           if [ "${{ runner.os }}" = "Windows" ]; then EXE=".exe"; else EXE=""; fi
+          # The how-to-run guide ships next to the executables.
+          test -f "$BIN/README.md"
 
           cd "$WORKDIR"
           "$BIN/neat-dnfs-evol$EXE" --list

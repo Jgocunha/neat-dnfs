@@ -1,9 +1,10 @@
 # Examples
 
-Three executables, each built from one `.cpp` file here plus the shared
-[`solution_registry.h/.cpp`](solution_registry.h) (task lookup + CLI parsing).
-Binaries are found in your build output directory (e.g. `build/Debug/` on
-Windows, `build/` on Linux/macOS).
+Three executables, each built from one `.cpp` file in
+[`apps/`](https://github.com/Jgocunha/neat-dnfs/tree/main/neat-dnfs/apps) plus the shared
+`neat_tools/solution_registry.h/.cpp` (task lookup + CLI parsing). In a release archive
+they are in `bin/`, next to this file; in a build tree they are in the build output
+directory (`build/x64-release/Release/` on Windows, `build/` on Linux/macOS).
 
 | Executable | Source | What it does |
 |---|---|---|
@@ -13,6 +14,40 @@ Windows, `build/` on Linux/macOS).
 
 Every binary supports `--list` (print available tasks and ablations) and
 `--help` (print all flags).
+
+## Running
+
+The executables are command-line programs: run them from a terminal, with the flags below.
+Double-clicking `neat-dnfs-evol` or `neat-dnfs-inc-evol` starts it with no flags, which
+evolves the default task at the full experiment size from `config/neat_dnfs.json` (50 runs
+of 1000 solutions for up to 200 generations) and can take hours; the window closes when it
+ends.
+
+On Windows, open PowerShell in the folder the archive was extracted to:
+
+```powershell
+.\bin\neat-dnfs-evol.exe --list
+.\bin\neat-dnfs-evol.exe --task xor --runs 1 --pop 50 --gens 20
+```
+
+On Linux and macOS:
+
+```bash
+./bin/neat-dnfs-evol --list
+./bin/neat-dnfs-evol --task xor --runs 1 --pop 50 --gens 20
+```
+
+The remaining examples leave out the `.\bin\` or `./bin/` prefix.
+
+### Where results go
+
+Results are written to a `data/` folder in the directory you run from (the *current*
+directory, not the one holding the executable), created on the first run, as
+`data/<Task>/<date time>/`. Set `NEAT_DNFS_DATA_DIR` to write them elsewhere.
+
+`config/` and `templates/` are read from `share/neat-dnfs/` in a release archive, found
+relative to the executable, so the extracted folder can be moved anywhere. Set
+`NEAT_DNFS_ROOT` to use another directory holding `config/` and `templates/`.
 
 ## Flags
 
@@ -95,7 +130,7 @@ done
 ```
 
 Each arm writes to its own `data/<Task>/` or `data/<Task> <Ablation>/` folder, so the
-[analysis dashboard](../analysis/) lists every one as a separate experiment with no extra setup.
+[analysis dashboard](https://github.com/Jgocunha/neat-dnfs/tree/main/neat-dnfs/analysis) lists every one as a separate experiment with no extra setup.
 
 Continue evolving inhibition-of-return from its checked-in template:
 
