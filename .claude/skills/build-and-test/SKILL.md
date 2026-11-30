@@ -45,6 +45,10 @@ scripts\build.bat
 ./scripts/build_macos.sh    # macos
 ```
 
+The `.sh` scripts are not executable in a fresh clone or worktree, so `./scripts/build.sh`
+fails with `Permission denied` until you run `chmod +x scripts/*.sh` (or invoke them as
+`bash scripts/build.sh`). CI runs `chmod +x` before each script.
+
 They write to **different trees**, which is worth knowing before you go looking for a binary:
 
 | Script | Tree |

@@ -137,8 +137,9 @@ first:
 sudo apt-get install -y libgl1 libglu1-mesa libglfw3 libxrandr2 libxinerama1 libxcursor1 libxi6
 ```
 
-To build an archive yourself from a Release build tree, run `scripts/package.sh`
-(`scripts\package.bat` on Windows).
+To build an archive yourself from a Release build tree, run `bash scripts/package.sh`
+(`scripts\package.bat` on Windows). To run it as `./scripts/package.sh`, first make the
+scripts executable with `chmod +x scripts/*.sh`; they are not executable in a fresh clone.
 
 ---
 
@@ -175,6 +176,14 @@ bash scripts/setup.sh     # once: vcpkg baseline + dynamic-neural-field-composer
 export VCPKG_ROOT="${VCPKG_ROOT:-$HOME/vcpkg}"   # where setup.sh put vcpkg, if VCPKG_ROOT was unset
 bash scripts/build.sh     # bash scripts/build_macos.sh on macOS
 ```
+
+> **Note:** the `.sh` scripts in `scripts/` are not executable in a fresh clone, so
+> `./scripts/setup.sh` fails with `Permission denied`. Run them with `bash` as above, or
+> make them executable once to run them directly:
+>
+> ```bash
+> chmod +x scripts/*.sh
+> ```
 
 Windows:
 
