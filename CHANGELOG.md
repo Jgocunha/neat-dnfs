@@ -63,7 +63,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   started from, the install an existing tree was configured with, or the newest), loads it,
   and points vcpkg at it through `VCPKG_VISUAL_STUDIO_PATH`. They build with Ninja
   Multi-Config, which keeps the `build\x64-release\Release\` layout; a tree configured by
-  the Visual Studio generator is reconfigured automatically, keeping its `vcpkg_installed`.
+  the Visual Studio generator is reconfigured automatically, keeping its `vcpkg_installed`
+  and the Visual Studio install it was configured with.
 - `scripts\setup.bat` exited with 0 when building dynamic-neural-field-composer failed, so
   `scripts\build.bat` ran anyway. It now exits with the failure.
 - `scripts\setup.bat` reused an installed dynamic-neural-field-composer whenever its revision

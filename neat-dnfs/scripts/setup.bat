@@ -57,10 +57,12 @@ if errorlevel 1 (
 :: ── Visual Studio ─────────────────────────────────────────────────────────────
 :: vs-env.bat picks the install (VS_INSTALL_PATH, VS_VERSION, a developer prompt, the
 :: install this project's build trees were configured with, or the newest), loads its x64
-:: tools and points vcpkg at it. It is given the project's trees so the library is built
-:: with the same install build.bat will use for them. VCToolsInstallDir identifies the
-:: toolset; each install records it, and an install built by another toolset is rebuilt.
-call "%SCRIPT_DIR%vs-env.bat" "%PROJECT_ROOT%\build\x64-release" "%PROJECT_ROOT%\build\x64-debug"
+:: tools and points vcpkg at it. It is given the same project trees as in build.bat, so
+:: the library is built with the install build.bat will use for them. VCToolsInstallDir
+:: identifies the toolset; each install records it, and one built by another is rebuilt.
+set SETUP_TREES="%PROJECT_ROOT%\build\x64-release"
+if not "%NEAT_DNFS_RELEASE_ONLY%"=="1" set SETUP_TREES=!SETUP_TREES! "%PROJECT_ROOT%\build\x64-debug"
+call "%SCRIPT_DIR%vs-env.bat" %SETUP_TREES%
 if errorlevel 1 exit /b 1
 set "TOOLCHAIN=!VCToolsInstallDir!"
 
