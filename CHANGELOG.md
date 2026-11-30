@@ -54,6 +54,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   them, but imgui-platform-kit's exported target needs them. CI now installs the package and
   builds `tests/package_consumer/` against it.
 - The README asked for CMake 3.31.6 or newer; `CMakeLists.txt` needs 3.21 (#74).
+- On a machine with more than one Visual Studio, `scripts\setup.bat` and `scripts\build.bat`
+  compiled with whichever one CMake's default generator named (Visual Studio 2022 with a CMake
+  that predates Visual Studio 2026) while vcpkg built the dependencies with the newest install, so linking
+  failed (`unresolved external symbol __std_rotate`). Both now use the new
+  `scripts\vs-env.bat`, which picks one install (`VS_INSTALL_PATH`, `VS_VERSION` -- `17` for
+  Visual Studio 2022, `18` for Visual Studio 2026 -- the x64 developer prompt they were
+  started from, the install an existing tree was configured with, or the newest), loads it,
+  and points vcpkg at it through `VCPKG_VISUAL_STUDIO_PATH`. They build with Ninja
+  Multi-Config, which keeps the `build\x64-release\Release\` layout; a tree configured by
+  the Visual Studio generator is reconfigured automatically, keeping its `vcpkg_installed`
+  and the Visual Studio install it was configured with.
+- `scripts\setup.bat` exited with 0 when building dynamic-neural-field-composer failed, so
+  `scripts\build.bat` ran anyway. It now exits with the failure.
+- `scripts\setup.bat` reused an installed dynamic-neural-field-composer whenever its revision
+  and the manifest were unchanged, even after another Visual Studio was selected, and chose
+  the install without looking at the project's build trees, so `build.bat` could link it with
+  a different toolset. It now selects the install the trees use, records the toolset in each
+  install's `.toolchain`, and rebuilds an install made by another one (existing installs are
+  rebuilt once). `scripts\build.bat` stops with both toolsets named when they differ.
+- `scripts\build.bat` did not check that `setup.bat` had installed
+  dynamic-neural-field-composer, and without it CMake found any other copy on the machine,
+  such as an old one under `C:\Program Files`, and failed with unrelated errors. It now stops
+  and asks for `setup.bat` when setup's install has no package config file, and points CMake
+  at that install directly.
+- `scripts\build.bat` failed when run in the terminal where `setup.bat` had just set
+  `VCPKG_ROOT` with `setx`; it now falls back to setup's `C:\tools\vcpkg`, like
+  dynamic-neural-field-composer's `build.bat`.
 
 ### Migrating
 1. `VCPKG_ROOT` must be a **git clone** of vcpkg (not a release tarball) at the baseline
