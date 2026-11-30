@@ -123,8 +123,9 @@ cd neat-dnfs-<version>-linux-x64
 ./bin/neat-dnfs-evol --task xor --runs 1
 ```
 
-Each archive holds the three experiment executables in `bin/` and the hyperparameter
-files they read in `share/neat-dnfs/` (`config/`, `templates/`). The binaries find those
+Each archive holds the three experiment executables in `bin/`, with a `README.md` on how
+to run them, and the hyperparameter files they read in `share/neat-dnfs/` (`config/`,
+`templates/`). The binaries find those
 files relative to their own location, so the extracted folder can live anywhere; results
 are written to a `data/` folder in whatever directory you run from. Two environment
 variables override this: `NEAT_DNFS_ROOT` points at a different `config/`+`templates/`
