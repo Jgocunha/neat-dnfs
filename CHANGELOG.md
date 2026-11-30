@@ -12,9 +12,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Release archives ship `bin/README.md`, a copy of `apps/README.md`, next to the executables:
   how to run them from a terminal, every flag with worked examples, and where results are
-  written (`data/` in the directory you run from, or `NEAT_DNFS_DATA_DIR`). The archive held
-  no instructions before, so a double-clicked executable started a multi-hour default run
-  with nothing saying where its results would appear.
+  written (`data/` in the directory you run from, or `NEAT_DNFS_DATA_DIR/data/`). Before,
+  the only instructions were the project README in `share/neat-dnfs/`, and nothing beside the
+  executables said that a double-clicked one starts a multi-hour default run.
 
 ### Changed
 - **Every dependency is now pinned.** `neat-dnfs/vcpkg.json` declares the vcpkg packages and

@@ -41,9 +41,13 @@ The remaining examples leave out the `.\bin\` or `./bin/` prefix.
 
 ### Where results go
 
-Results are written to a `data/` folder in the directory you run from (the *current*
-directory, not the one holding the executable), created on the first run, as
-`data/<Task>/<date time>/`. Set `NEAT_DNFS_DATA_DIR` to write them elsewhere.
+Results are written to `data/<Task>/<date time>/`, under a `data/` folder created on the
+first run:
+
+- from a release archive, in the directory you run from (the *current* directory, not the
+  one holding the executable);
+- from a build tree, in the source tree's `data/` folder, whatever the current directory;
+- with `NEAT_DNFS_DATA_DIR` set, in `$NEAT_DNFS_DATA_DIR/data/`, in both cases.
 
 `config/` and `templates/` are read from `share/neat-dnfs/` in a release archive, found
 relative to the executable, so the extracted folder can be moved anywhere. Set
